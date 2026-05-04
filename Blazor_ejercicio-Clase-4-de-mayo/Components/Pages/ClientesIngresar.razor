@@ -1,0 +1,145 @@
+﻿@page "/clientes-ingresar"
+
+@using Blazor_ejercicio.Models
+@using Blazor_ejercicio.Services
+@inject ClienteService ClienteService
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PageTitle>Registrar Cliente</PageTitle>
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white py-3">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-person-plus-fill fs-4 me-2"></i>
+                        <h3 class="card-title mb-0 fs-5 fw-bold">Registrar Nuevo Cliente</h3>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-muted small mb-4">Complete los siguientes campos para registrar un nuevo cliente en el sistema.</p>
+                    
+                    <EditForm Model="@NuevoCliente" OnValidSubmit="@HandleValidSubmit">
+                        <DataAnnotationsValidator />
+                        
+                        <div class="mb-4">
+                            <label for="nit" class="form-label fw-bold small text-uppercase text-muted">NIT</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-card-text"></i></span>
+                                <InputText id="nit" class="form-control" @bind-Value="NuevoCliente.Nit" placeholder="Ingrese el NIT" />
+                            </div>
+                            <ValidationMessage For="@(() => NuevoCliente.Nit)" class="text-danger small mt-1" />
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="nombre" class="form-label fw-bold small text-uppercase text-muted">Nombre</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                                    <InputText id="nombre" class="form-control" @bind-Value="NuevoCliente.Nombre" placeholder="Nombre" />
+                                </div>
+                                <ValidationMessage For="@(() => NuevoCliente.Nombre)" class="text-danger small mt-1" />
+                            </div>
+                            <div class="col-md-6 mt-3 mt-md-0">
+                                <label for="apellido" class="form-label fw-bold small text-uppercase text-muted">Apellido</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                                    <InputText id="apellido" class="form-control" @bind-Value="NuevoCliente.Apellido" placeholder="Apellido" />
+                                </div>
+                                <ValidationMessage For="@(() => NuevoCliente.Apellido)" class="text-danger small mt-1" />
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 pt-2">
+                            <button type="submit" class="btn btn-primary px-4 py-2 flex-grow-1" disabled="@isProcessing">
+                                @if (isProcessing)
+                                {
+                                    <span class="spinner-border spinner-border-sm me-2"></span>
+                                    <span>Guardando...</span>
+                                }
+                                else
+                                {
+                                    <i class="bi bi-save me-2"></i>
+                                    <span>Guardar Cliente</span>
+                                }
+                            </button>
+                            <a href="/clientes-listar" class="btn btn-light border px-4 py-2">
+                                Cancelar
+                            </a>
+                        </div>
+                    </EditForm>
+
+                    @if (!string.IsNullOrEmpty(mensajeExito))
+                    {
+                        <div class="alert alert-success d-flex align-items-center mt-4 border-0 shadow-sm" role="alert">
+                            <i class="bi bi-check-circle-fill fs-5 me-2"></i>
+                            <div>@mensajeExito</div>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(mensajeError))
+                    {
+                        <div class="alert alert-danger d-flex align-items-center mt-4 border-0 shadow-sm" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill fs-5 me-2"></i>
+                            <div>@mensajeError</div>
+                        </div>
+                    }
+                </div>
+            </div>
+            
+            <div class="text-center mt-4">
+                <a href="/clientes-listar" class="text-decoration-none small">
+                    <i class="bi bi-arrow-left me-1"></i> Volver al listado completo
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private Cliente NuevoCliente = new Cliente();
+    private bool isProcessing = false;
+    private string mensajeExito = string.Empty;
+    private string mensajeError = string.Empty;
+
+    private async Task HandleValidSubmit()
+    {
+        isProcessing = true;
+        mensajeExito = string.Empty;
+        mensajeError = string.Empty;
+
+        try
+        {
+            // Simular un pequeño retraso para mostrar el spinner
+            await Task.Delay(600);
+
+            // Verificar si el NIT ya existe
+            var clientesExistentes = ClienteService.Leer();
+            if (clientesExistentes.Any(c => c.Nit == NuevoCliente.Nit))
+            {
+                mensajeError = $"Ya existe un cliente con el NIT {NuevoCliente.Nit}";
+                return;
+            }
+
+            ClienteService.Guardar(NuevoCliente);
+            mensajeExito = $"Cliente {NuevoCliente.Nombre} {NuevoCliente.Apellido} registrado exitosamente";
+
+            // Limpiar formulario después de guardar exitosamente
+            NuevoCliente = new Cliente();
+
+            // Redirigir al listado después de 1.5 segundos
+            await Task.Delay(1500);
+            Navigation.NavigateTo("/clientes-listar");
+        }
+        catch (Exception ex)
+        {
+            mensajeError = $"Error al guardar el cliente: {ex.Message}";
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+}

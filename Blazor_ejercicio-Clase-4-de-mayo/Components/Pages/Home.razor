@@ -1,0 +1,123 @@
+﻿@page "/"
+
+<PageTitle>Dashboard - ObsidianCore</PageTitle>
+
+<div class="container-fluid py-4">
+    <div class="row mb-5">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-white mb-2">Resumen del Sistema</h1>
+            <p class="lead text-muted">Gestión centralizada de activos y clientes.</p>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <!-- Card Clientes -->
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 h-100 overflow-hidden">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-3">
+                        <div class="rounded-3 bg-primary bg-opacity-10 p-3 text-primary">
+                            <i class="bi bi-people-fill fs-3"></i>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-muted small fw-bold text-uppercase">Clientes</span>
+                            <h2 class="mb-0 fw-bold">@totalClientes</h2>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <a href="clientes-listar" class="btn btn-dark w-100 py-2 border-0 small fw-bold">Gestionar Clientes</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Vehículos -->
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 h-100 overflow-hidden">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-3">
+                        <div class="rounded-3 bg-info bg-opacity-10 p-3 text-info">
+                            <i class="bi bi-car-front-fill fs-3"></i>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-muted small fw-bold text-uppercase">Vehículos</span>
+                            <h2 class="mb-0 fw-bold">@totalCarros</h2>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <a href="carros-listar" class="btn btn-dark w-100 py-2 border-0 small fw-bold">Ver Inventario</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card border-0">
+                <div class="card-header py-3 px-4">
+                    <h5 class="card-title mb-0">Registros Recientes</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">Identificador</th>
+                                    <th>Detalle</th>
+                                    <th class="text-end pe-4">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var cliente in ultimosClientes)
+                                {
+                                    <tr>
+                                        <td class="ps-4"><span class="text-primary fw-bold">@cliente.Nit</span></td>
+                                        <td>@cliente.Nombre @cliente.Apellido</td>
+                                        <td class="text-end pe-4">
+                                            <a href="clientes-listar" class="btn btn-dark btn-sm rounded-circle"><i class="bi bi-arrow-right"></i></a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card border-0 bg-opacity-50" style="background-color: var(--bg-secondary);">
+                <div class="card-body p-4 text-center">
+                    <div class="rounded-circle bg-primary bg-opacity-10 p-4 d-inline-block mb-3">
+                        <i class="bi bi-shield-check text-primary fs-1"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Seguridad Obsidian</h5>
+                    <p class="small text-muted mb-4">La persistencia de datos está cifrada localmente y optimizada para alto rendimiento.</p>
+                    <div class="d-grid">
+                        <button class="btn btn-primary py-2">Optimizar Sistema</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@using Blazor_ejercicio.Models
+@using Blazor_ejercicio.Services
+@inject ClienteService ClienteService
+@inject CarroService CarroService
+
+@code {
+    private int totalClientes = 0;
+    private int totalCarros = 0;
+    private List<Cliente> ultimosClientes = new();
+
+    protected override void OnInitialized()
+    {
+        var clientes = ClienteService.Leer();
+        totalClientes = clientes.Count;
+        totalCarros = CarroService.Leer().Count;
+        ultimosClientes = clientes.TakeLast(3).Reverse().ToList();
+    }
+}

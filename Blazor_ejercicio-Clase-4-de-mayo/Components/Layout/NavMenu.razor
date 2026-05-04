@@ -1,0 +1,90 @@
+<div class="top-row ps-3 navbar navbar-dark" style="background-color: var(--bg-secondary) !important; border-bottom: 1px solid var(--border-color);">
+    <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center" href="">
+            <div class="rounded-circle bg-primary bg-opacity-25 p-2 me-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                <i class="bi bi-shield-lock-fill text-primary fs-6"></i>
+            </div>
+            <span class="fw-bold tracking-tight" style="color: var(--text-primary); letter-spacing: -0.5px;">OBSIDIAN<span class="text-primary">CORE</span></span>
+        </a>
+    </div>
+</div>
+
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+<div class="nav-scrollable" style="background-color: var(--bg-secondary) !important;" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="nav flex-column px-3 mt-3">
+        <!-- Dashboard -->
+        <div class="nav-item mb-2">
+            <NavLink class="nav-link rounded-3 d-flex align-items-center" href="" Match="NavLinkMatch.All">
+                <i class="bi bi-grid-1x2-fill me-3 fs-5"></i>
+                <span class="fw-medium">Dashboard</span>
+            </NavLink>
+        </div>
+
+        <div class="nav-group-label mt-4 mb-2 ps-2">
+            <span class="text-uppercase fw-bold text-muted opacity-50" style="font-size: 0.6rem; letter-spacing: 1.5px;">Administración</span>
+        </div>
+
+        <!-- Módulo Clientes -->
+        <div class="nav-item mb-1 ms-1">
+            <NavLink class="nav-link rounded-3 d-flex align-items-center py-2" href="clientes-listar">
+                <i class="bi bi-people-fill me-3 opacity-75"></i>
+                <span>Clientes</span>
+            </NavLink>
+        </div>
+
+        <!-- Módulo Vehículos -->
+        <div class="nav-item mb-1 ms-1">
+            <NavLink class="nav-link rounded-3 d-flex align-items-center py-2" href="carros-listar">
+                <i class="bi bi-car-front-fill me-3 opacity-75"></i>
+                <span>Vehículos</span>
+            </NavLink>
+        </div>
+
+        <div class="nav-group-label mt-4 mb-2 ps-2">
+            <span class="text-uppercase fw-bold text-muted opacity-50" style="font-size: 0.6rem; letter-spacing: 1.5px;">Operaciones</span>
+        </div>
+
+        <div class="nav-item mb-1 ms-1">
+            <NavLink class="nav-link rounded-3 d-flex align-items-center py-2" href="clientes-ingresar">
+                <i class="bi bi-person-plus-fill me-3 opacity-75"></i>
+                <span>Nuevo Cliente</span>
+            </NavLink>
+        </div>
+
+        <div class="nav-item mb-1 ms-1">
+            <NavLink class="nav-link rounded-3 d-flex align-items-center py-2" href="carros-ingresar">
+                <i class="bi bi-plus-circle-dotted me-3 opacity-75"></i>
+                <span>Nuevo Vehículo</span>
+            </NavLink>
+        </div>
+    </nav>
+</div>
+
+<style>
+    .nav-link {
+        color: var(--text-secondary) !important;
+        font-size: 0.85rem;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        border: 1px solid transparent;
+    }
+    
+    .nav-link:hover {
+        background-color: rgba(255, 255, 255, 0.03) !important;
+        color: var(--text-primary) !important;
+        transform: translateX(4px);
+    }
+    
+    .nav-link.active {
+        background-color: rgba(124, 77, 255, 0.08) !important;
+        color: var(--accent-primary) !important;
+        border: 1px solid rgba(124, 77, 255, 0.15) !important;
+        font-weight: 600;
+        transform: translateX(4px);
+    }
+
+    .nav-link i {
+        width: 20px;
+        text-align: center;
+    }
+</style>

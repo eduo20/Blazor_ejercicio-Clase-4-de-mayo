@@ -1,0 +1,101 @@
+@page "/carros-listar"
+@using Blazor_ejercicio.Models
+@using Blazor_ejercicio.Services
+@inject CarroService CarroService
+@inject ClienteService ClienteService
+@rendermode InteractiveServer
+
+<PageTitle>Listado de Vehículos</PageTitle>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="display-6 fw-bold text-dark">Inventario de Vehículos</h1>
+            <p class="text-muted">Gestión de flota y asignación de dueños.</p>
+        </div>
+        <a href="carros-ingresar" class="btn btn-dark shadow-sm">
+            <i class="bi bi-plus-circle-fill me-2"></i> Nuevo Vehículo
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control bg-light border-0" placeholder="Buscar por placa o marca..." @bind-value="searchTerm" @bind-value:event="oninput" />
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end mt-2 mt-md-0">
+                    <span class="badge bg-dark">Total: @carros.Count</span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light small text-uppercase fw-bold">
+                        <tr>
+                            <th class="ps-4">Placa</th>
+                            <th>Marca / Modelo</th>
+                            <th>Color</th>
+                            <th>Dueño</th>
+                            <th class="text-end pe-4">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var carro in FilteredCarros)
+                        {
+                            var dueño = clientes.FirstOrDefault(c => c.Nit == carro.NitDueño);
+                            <tr>
+                                <td class="ps-4"><span class="badge bg-warning text-dark border shadow-sm">@carro.Placa</span></td>
+                                <td>
+                                    <div class="fw-bold">@carro.Marca</div>
+                                    <div class="small text-muted">Año @carro.Modelo</div>
+                                </td>
+                                <td><i class="bi bi-circle-fill me-1" style="color: @carro.Color.ToLower()"></i> @carro.Color</td>
+                                <td>
+                                    @if (dueño != null) { <span>@dueño.Nombre @dueño.Apellido</span> }
+                                    else { <span class="text-danger small">Sin dueño registrado</span> }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <button class="btn btn-outline-danger btn-sm" @onclick="() => Eliminar(carro.Placa)">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Carro> carros = new();
+    private List<Cliente> clientes = new();
+    private string searchTerm = string.Empty;
+
+    private List<Carro> FilteredCarros => carros
+        .Where(c => c.Placa.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) || 
+                    c.Marca.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)).ToList();
+
+    protected override void OnInitialized()
+    {
+        CargarDatos();
+    }
+
+    private void CargarDatos()
+    {
+        carros = CarroService.Leer();
+        clientes = ClienteService.Leer();
+    }
+
+    private void Eliminar(string placa)
+    {
+        CarroService.Eliminar(placa);
+        CargarDatos();
+    }
+}

@@ -1,0 +1,225 @@
+﻿@page "/clientes-listar"
+@using Blazor_ejercicio.Models
+@using Blazor_ejercicio.Services
+@inject ClienteService ClienteService
+@rendermode InteractiveServer
+
+<PageTitle>Listado de Clientes</PageTitle>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="display-6 fw-bold text-primary">Listado de Clientes</h1>
+            <p class="text-muted">Administre y visualice todos los clientes registrados.</p>
+        </div>
+        <a href="clientes-ingresar" class="btn btn-primary shadow-sm">
+            <i class="bi bi-person-plus-fill me-2"></i> Nuevo Cliente
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="bi bi-search text-muted"></i>
+                        </span>
+                        <input type="text" class="form-control bg-light border-start-0" 
+                               placeholder="Buscar por NIT o nombre..." 
+                               @bind-value="searchTerm" @bind-value:event="oninput" />
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                    <span class="badge bg-light text-dark p-2 border fw-normal">
+                        Mostrando @FilteredClientes.Count de @clientes.Count clientes
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-muted small text-uppercase">
+                        <tr>
+                            <th class="ps-4 py-3">NIT</th>
+                            <th class="py-3">Nombre</th>
+                            <th class="py-3">Apellido</th>
+                            <th class="text-end pe-4 py-3">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!FilteredClientes.Any())
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center py-5">
+                                    <div class="text-muted">
+                                        <i class="bi bi-search fs-1 mb-3 d-block"></i>
+                                        <p class="mb-0">No se encontraron clientes que coincidan con la búsqueda.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var cliente in FilteredClientes)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-bold text-primary">@cliente.Nit</td>
+                                    <td>@cliente.Nombre</td>
+                                    <td>@cliente.Apellido</td>
+                                    <td class="text-end pe-4">
+                                        <div class="btn-group shadow-sm border rounded overflow-hidden">
+                                            <button class="btn btn-white btn-sm px-3 border-end" @onclick="() => AbrirEditar(cliente)" title="Editar">
+                                                <i class="bi bi-pencil-square text-warning"></i>
+                                            </button>
+                                            <button class="btn btn-white btn-sm px-3" @onclick="() => ConfirmarEliminar(cliente)" title="Eliminar">
+                                                <i class="bi bi-trash3 text-danger"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Modal para Editar *@
+@if (mostrarModalEditar && clienteSeleccionado != null)
+{
+    <div class="modal fade show d-block" style="background: rgba(0,0,0,0.5)" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold">Editar Cliente</h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="CerrarModalEditar"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <EditForm Model="clienteSeleccionado" OnValidSubmit="GuardarEdicion">
+                        <DataAnnotationsValidator />
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">NIT (No editable)</label>
+                            <input type="text" class="form-control bg-light" value="@clienteSeleccionado.Nit" disabled />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Nombre</label>
+                            <InputText class="form-control" @bind-Value="clienteSeleccionado.Nombre" />
+                            <ValidationMessage For="@(() => clienteSeleccionado.Nombre)" class="text-danger small" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Apellido</label>
+                            <InputText class="form-control" @bind-Value="clienteSeleccionado.Apellido" />
+                            <ValidationMessage For="@(() => clienteSeleccionado.Apellido)" class="text-danger small" />
+                        </div>
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary flex-grow-1">Guardar Cambios</button>
+                            <button type="button" class="btn btn-light border" @onclick="CerrarModalEditar">Cancelar</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@* Modal para Eliminar *@
+@if (mostrarModalEliminar && clienteSeleccionado != null)
+{
+    <div class="modal fade show d-block" style="background: rgba(0,0,0,0.5)" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-body p-4 text-center">
+                    <div class="rounded-circle bg-danger bg-opacity-10 p-3 d-inline-block mb-3">
+                        <i class="bi bi-trash3 text-danger fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold">¿Eliminar Cliente?</h5>
+                    <p class="text-muted small">Esta acción no se puede deshacer. Se eliminará a <strong>@clienteSeleccionado.Nombre</strong>.</p>
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="button" class="btn btn-danger" @onclick="EliminarCliente">Eliminar</button>
+                        <button type="button" class="btn btn-light border" @onclick="CerrarModalEliminar">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<Cliente> clientes = new List<Cliente>();
+    private string searchTerm = string.Empty;
+    
+    private bool mostrarModalEditar = false;
+    private bool mostrarModalEliminar = false;
+    private Cliente? clienteSeleccionado;
+
+    private List<Cliente> FilteredClientes => string.IsNullOrWhiteSpace(searchTerm)
+        ? clientes
+        : clientes.Where(c => 
+            c.Nit.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) || 
+            c.Nombre.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) || 
+            c.Apellido.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)).ToList();
+
+    protected override void OnInitialized()
+    {
+        CargarClientes();
+    }
+
+    private void CargarClientes()
+    {
+        clientes = ClienteService.Leer();
+    }
+
+    private void AbrirEditar(Cliente cliente)
+    {
+        // Crear una copia para no modificar el original hasta guardar
+        clienteSeleccionado = new Cliente 
+        { 
+            Nit = cliente.Nit, 
+            Nombre = cliente.Nombre, 
+            Apellido = cliente.Apellido 
+        };
+        mostrarModalEditar = true;
+    }
+
+    private void CerrarModalEditar()
+    {
+        mostrarModalEditar = false;
+        clienteSeleccionado = null;
+    }
+
+    private void GuardarEdicion()
+    {
+        if (clienteSeleccionado != null)
+        {
+            ClienteService.Actualizar(clienteSeleccionado);
+            CargarClientes();
+            CerrarModalEditar();
+        }
+    }
+
+    private void ConfirmarEliminar(Cliente cliente)
+    {
+        clienteSeleccionado = cliente;
+        mostrarModalEliminar = true;
+    }
+
+    private void CerrarModalEliminar()
+    {
+        mostrarModalEliminar = false;
+        clienteSeleccionado = null;
+    }
+
+    private void EliminarCliente()
+    {
+        if (clienteSeleccionado != null)
+        {
+            ClienteService.Eliminar(clienteSeleccionado.Nit);
+            CargarClientes();
+            CerrarModalEliminar();
+        }
+    }
+}

@@ -1,0 +1,127 @@
+@page "/carros-ingresar"
+@using Blazor_ejercicio.Models
+@using Blazor_ejercicio.Services
+@inject CarroService CarroService
+@inject ClienteService ClienteService
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PageTitle>Registrar Carro</PageTitle>
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-dark text-white py-3">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-car-front-fill fs-4 me-2"></i>
+                        <h3 class="card-title mb-0 fs-5 fw-bold">Registrar Nuevo Vehículo</h3>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <EditForm Model="@NuevoCarro" OnValidSubmit="@HandleValidSubmit">
+                        <DataAnnotationsValidator />
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-muted">PLACA (Formato: ABC-123)</label>
+                            <InputText class="form-control" @bind-Value="NuevoCarro.Placa" placeholder="AAA-000" />
+                            <ValidationMessage For="@(() => NuevoCarro.Placa)" class="text-danger small" />
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-muted">MARCA</label>
+                                <InputText class="form-control" @bind-Value="NuevoCarro.Marca" placeholder="Ej: Toyota" />
+                                <ValidationMessage For="@(() => NuevoCarro.Marca)" class="text-danger small" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-muted">MODELO (AÑO)</label>
+                                <InputNumber class="form-control" @bind-Value="NuevoCarro.Modelo" />
+                                <ValidationMessage For="@(() => NuevoCarro.Modelo)" class="text-danger small" />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-muted">COLOR</label>
+                            <InputText class="form-control" @bind-Value="NuevoCarro.Color" placeholder="Ej: Rojo" />
+                            <ValidationMessage For="@(() => NuevoCarro.Color)" class="text-danger small" />
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-muted">DUEÑO (CLIENTE)</label>
+                            <select class="form-select" @bind="NuevoCarro.NitDueño">
+                                <option value="">Seleccione un cliente...</option>
+                                @foreach (var cliente in clientes)
+                                {
+                                    <option value="@cliente.Nit">@cliente.Nombre @cliente.Apellido (@cliente.Nit)</option>
+                                }
+                            </select>
+                            <ValidationMessage For="@(() => NuevoCarro.NitDueño)" class="text-danger small" />
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-dark flex-grow-1" disabled="@isProcessing">
+                                @if (isProcessing) { <span class="spinner-border spinner-border-sm me-2"></span> }
+                                <i class="bi bi-save me-2"></i> Registrar Vehículo
+                            </button>
+                            <a href="/carros-listar" class="btn btn-light border">Cancelar</a>
+                        </div>
+                    </EditForm>
+
+                    @if (!string.IsNullOrEmpty(mensajeExito))
+                    {
+                        <div class="alert alert-success mt-3 border-0 shadow-sm">@mensajeExito</div>
+                    }
+                    @if (!string.IsNullOrEmpty(mensajeError))
+                    {
+                        <div class="alert alert-danger mt-3 border-0 shadow-sm">@mensajeError</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private Carro NuevoCarro = new Carro();
+    private List<Cliente> clientes = new();
+    private bool isProcessing = false;
+    private string mensajeExito = string.Empty;
+    private string mensajeError = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        clientes = ClienteService.Leer();
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        isProcessing = true;
+        mensajeExito = string.Empty;
+        mensajeError = string.Empty;
+
+        try
+        {
+            var existentes = CarroService.Leer();
+            if (existentes.Any(c => c.Placa == NuevoCarro.Placa))
+            {
+                mensajeError = "Esta placa ya está registrada.";
+                return;
+            }
+
+            CarroService.Guardar(NuevoCarro);
+            mensajeExito = "Vehículo registrado con éxito.";
+            NuevoCarro = new Carro();
+            await Task.Delay(1500);
+            Navigation.NavigateTo("/carros-listar");
+        }
+        catch (Exception ex)
+        {
+            mensajeError = "Error: " + ex.Message;
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+}
